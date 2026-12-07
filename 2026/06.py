@@ -30,39 +30,33 @@ def part1(lights):
 	assert len(counts[2]) == 4 # There should be exactly four corners
 	n1 = counts[2].pop()
 	n2, p1 = lights.pop(n1)
-	lights[p1].remove(n1)
+	p1c = lights[p1]
+	p1c.remove(n1)
 	row0 = [n1]
-	row1 = []
+	row1 = [p1]
 	while True:
-		row1.append(p1)
 		row0.append(n2)
 		n2c = lights.pop(n2)
 		n2c.remove(n1)
-		p1c = lights[p1]
-		if len(n2c) == 1:
-			m1, = n2c
-			m1c = lights[m1]
-			m1c.remove(n2)
-			m1c.remove(p1)
-			p1c.remove(m1)
-			row1.append(m1)
-			break
-		m1, m2 = n2c
 		n1 = n2
-		m1c = lights[m1]
-		m2c = lights[m2]
-		if p1 in m1c:
-			m1c.remove(n2)
-			m1c.remove(p1)
-			p1c.remove(m1)
-			p1 = m1
-			n2 = m2
-		else:
-			m2c.remove(n2)
-			m2c.remove(p1)
-			p1c.remove(m2)
-			p1 = m2
-			n2 = m1
+		if len(n2c) == 1:
+			p2, = n2c
+			p2c = lights[p2]
+			p2c.remove(n1)
+			p2c.remove(p1)
+			p1c.remove(p2)
+			row1.append(p2)
+			break
+		n2, p2 = n2c
+		n2c = lights[n2]
+		p2c = lights[p2]
+		if p1 in n2c:
+			n2,n2c,p2,p2c = p2,p2c,n2,n2c
+		p2c.remove(n1)
+		p2c.remove(p1)
+		p1c.remove(p2)
+		row1.append(p2)
+		p1,p1c = p2,p2c
 
 	rows = [row0, row1]
 	while True:
