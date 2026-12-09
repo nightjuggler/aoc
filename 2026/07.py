@@ -7,6 +7,33 @@ def op2(x1,x2):
 def op3(x1,x2):
 	return 2*x1-x2
 
+# add_offsets() adds offset instructions for two locations that otherwise
+# may not be directly related. If the coordinates of one of these locations
+# is determined, the coordinates of the other one can also be determined.
+#
+# For example, in the following scenario, we can add an offset instruction
+# for the two "between" locations PPC and KVJD. If the coordinates of one of
+# the two can be determined, the other can be determined without knowing the
+# coordinates of any of the other four locations.
+#
+# KMVTVC==KCNNV--PPC--KQC==TFGVJN--KVJD--KMVTVC==KCNNV
+# where A==B means A is a known distance from B
+# and A--B--C means B is halfway between A and C
+#
+# In general, if we have the following instructions:
+# X is between A and B,
+# Y is between AC and BC,
+# A is dA from AC, and
+# B is dB from BC
+#
+# Then
+# X = (A+B)/2
+# A = AC + dA
+# B = BC + dB
+# Y is between A-dA and B-dB
+# Y = (A-dA + B-dB)/2 = (A+B)/2 - (dA+dB)/2 = X - (dA+dB)/2
+# X = Y + (dA+dB)/2
+#
 def add_offsets(locs):
 	qual = {}
 	for loc,instr in locs.items():
@@ -34,6 +61,23 @@ def add_offsets(locs):
 	for a,b,dxdy in todo:
 		locs[a].append((1,dxdy,(b,)))
 
+# add_equals() adds "A is between C and C" and "C is between A and A" instructions,
+# meaning A = C, for the following two scenarios in which A can be determined from C
+# (and vice versa) without knowing the coordinates of the other two locations.
+#
+# x is between a and b
+# x is between b and c
+# x = (a+b)/2
+# x = (b+c)/2
+# a+b = b+c
+# a = c
+#
+# a is between x and b
+# c is between x and b
+# a = (x+b)/2
+# c = (x+b)/2
+# a = c
+#
 def add_equals(locs):
 	todo = set()
 	def todo_add(a,b):
